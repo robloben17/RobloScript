@@ -1,433 +1,334 @@
 
---====================================================
--- SUNSET HUB MM2 LITE 1.5
--- robloben17 x ChatGPT
--- Interface otimizada
---====================================================
+-- SUNSET HUB V1
+-- Interface visual para Roblox Studio
+-- Administrador: Robloben17
 
 local Players = game:GetService("Players")
+local Lighting = game:GetService("Lighting")
 local UIS = game:GetService("UserInputService")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
-local OWNER_NAME = "robloben17"
+local ADMIN = "Robloben17"
+local IsAdmin = Player.Name:lower() == ADMIN:lower()
 
-local Theme = {
-    Background = Color3.fromRGB(18, 13, 25),
-    Panel = Color3.fromRGB(29, 20, 39),
-    Button = Color3.fromRGB(42, 30, 51),
-    Orange = Color3.fromRGB(255, 145, 65),
-    Pink = Color3.fromRGB(220, 100, 150),
-    Purple = Color3.fromRGB(145, 75, 220),
-    White = Color3.fromRGB(255, 255, 255),
-    Gray = Color3.fromRGB(155, 145, 165),
-    Green = Color3.fromRGB(80, 210, 130),
-    Red = Color3.fromRGB(230, 75, 75)
-}
+local Old = PlayerGui:FindFirstChild("SUNSET_HUB")
+if Old then Old:Destroy() end
 
-local Tabs = {
-    "PAÍSES",
-    "HOME",
-    "COMBAT",
-    "TEXTURAS DE LUZES",
-    "ESP",
-    "AURAS",
-    "ROLES",
-    "PLAYER",
-    "VISUAL",
-    "KEY SYSTEM",
-    "SETTINGS",
-    "GUARDIAN",
-    "ADMIN"
-}
-
-local old = PlayerGui:FindFirstChild("SUNSET_HUB")
-if old then
-    old:Destroy()
-end
-
--- GUI
 local Screen = Instance.new("ScreenGui")
 Screen.Name = "SUNSET_HUB"
 Screen.ResetOnSpawn = false
-Screen.DisplayOrder = 100
 Screen.Parent = PlayerGui
 
--- PAINEL PRINCIPAL
-local Main = Instance.new("Frame")
-Main.Name = "Main"
-Main.Size = UDim2.fromOffset(520, 350)
-Main.Position = UDim2.new(0.5, -260, 0.5, -175)
-Main.BackgroundColor3 = Theme.Background
-Main.BorderSizePixel = 0
-Main.Parent = Screen
-
-Instance.new("UICorner", Main).CornerRadius =
-    UDim.new(0, 13)
-
-local Stroke = Instance.new("UIStroke")
-Stroke.Color = Theme.Purple
-Stroke.Thickness = 2
-Stroke.Parent = Main
-
-local BorderGradient = Instance.new("UIGradient")
-BorderGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Theme.Orange),
-    ColorSequenceKeypoint.new(0.5, Theme.Pink),
-    ColorSequenceKeypoint.new(1, Theme.Purple)
-})
-BorderGradient.Rotation = 90
-BorderGradient.Parent = Stroke
-
--- ESCALA PARA CELULAR
-local Scale = Instance.new("UIScale")
-Scale.Parent = Main
-
-local function UpdateScale()
-    local camera = workspace.CurrentCamera
-    if not camera then return end
-
-    local size = camera.ViewportSize
-    Scale.Scale = math.min(1, size.X / 550, size.Y / 390)
+local function New(class, props, parent)
+    local obj = Instance.new(class)
+    for k,v in pairs(props) do
+        obj[k] = v
+    end
+    obj.Parent = parent
+    return obj
 end
 
-UpdateScale()
-
-if workspace.CurrentCamera then
-    workspace.CurrentCamera:GetPropertyChangedSignal(
-        "ViewportSize"
-    ):Connect(UpdateScale)
+local function Round(obj, radius)
+    New("UICorner", {
+        CornerRadius = UDim.new(0, radius)
+    }, obj)
 end
 
--- CABEÇALHO
-local Header = Instance.new("Frame")
-Header.Size = UDim2.new(1, 0, 0, 55)
-Header.BackgroundColor3 = Theme.Panel
-Header.BorderSizePixel = 0
-Header.Parent = Main
+local Main = New("Frame", {
+    Size = UDim2.fromOffset(350,430),
+    Position = UDim2.new(0.5,-175,0.5,-215),
+    BackgroundColor3 = Color3.fromRGB(16,15,22),
+    BorderSizePixel = 0
+}, Screen)
+Round(Main,14)
 
-Instance.new("UICorner", Header).CornerRadius =
-    UDim.new(0, 13)
+local Border = New("UIStroke", {
+    Thickness = 1.5,
+    Color = Color3.fromRGB(255,120,70)
+}, Main)
 
--- TITULO SUNSET
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(0, 230, 0, 33)
-Title.Position = UDim2.fromOffset(15, 2)
-Title.BackgroundTransparency = 1
-Title.Font = Enum.Font.GothamBlack
-Title.TextSize = 29
-Title.Text = "SUNSET"
-Title.TextColor3 = Theme.White
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = Header
+New("UIGradient", {
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0,Color3.fromRGB(255,125,55)),
+        ColorSequenceKeypoint.new(0.5,Color3.fromRGB(210,65,100)),
+        ColorSequenceKeypoint.new(1,Color3.fromRGB(100,55,160))
+    }),
+    Rotation = 90
+}, Border)
 
-local TitleGradient = Instance.new("UIGradient")
-TitleGradient.Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(255,145,65)),
-    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(220,100,150)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(145,75,220))
-})
-TitleGradient.Parent = Title
+local Header = New("Frame", {
+    Size = UDim2.new(1,0,0,65),
+    BackgroundColor3 = Color3.fromRGB(25,21,32),
+    BorderSizePixel = 0
+}, Main)
+Round(Header,14)
 
-local Subtitle = Instance.new("TextLabel")
-Subtitle.Size = UDim2.new(0, 260, 0, 15)
-Subtitle.Position = UDim2.fromOffset(17, 35)
-Subtitle.BackgroundTransparency = 1
-Subtitle.Text = "robloben17 x ChatGPT | MM2"
-Subtitle.TextColor3 = Theme.Gray
-Subtitle.Font = Enum.Font.Gotham
-Subtitle.TextSize = 9
-Subtitle.TextXAlignment = Enum.TextXAlignment.Left
-Subtitle.Parent = Header
+New("TextLabel", {
+    Size = UDim2.new(1,-55,0,35),
+    Position = UDim2.fromOffset(14,5),
+    BackgroundTransparency = 1,
+    Text = "SUNSET",
+    TextColor3 = Color3.new(1,1,1),
+    Font = Enum.Font.GothamBlack,
+    TextSize = 27,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
 
--- BOTAO X
-local Close = Instance.new("TextButton")
-Close.Size = UDim2.fromOffset(25, 25)
-Close.Position = UDim2.new(1, -33, 0, 10)
-Close.BackgroundColor3 = Theme.Orange
-Close.Text = "X"
-Close.TextColor3 = Theme.White
-Close.Font = Enum.Font.GothamBold
-Close.TextSize = 12
-Close.Parent = Header
+New("TextLabel", {
+    Size = UDim2.new(1,-55,0,18),
+    Position = UDim2.fromOffset(16,39),
+    BackgroundTransparency = 1,
+    Text = "PREMIUM HUB • V1",
+    TextColor3 = Color3.fromRGB(190,145,180),
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Left
+}, Header)
 
-Instance.new("UICorner", Close).CornerRadius =
-    UDim.new(0, 7)
+local Close = New("TextButton", {
+    Size = UDim2.fromOffset(27,27),
+    Position = UDim2.new(1,-38,0,12),
+    BackgroundColor3 = Color3.fromRGB(75,35,48),
+    Text = "×",
+    TextColor3 = Color3.fromRGB(255,130,100),
+    Font = Enum.Font.GothamBold,
+    TextSize = 22
+}, Header)
+Round(Close,8)
 
--- ICONE FLUTUANTE
-local Floating = Instance.new("TextButton")
-Floating.Name = "SunsetIcon"
-Floating.Size = UDim2.fromOffset(46, 46)
-Floating.Position = UDim2.new(0, 15, 0.5, -23)
-Floating.BackgroundColor3 = Theme.Purple
-Floating.Text = "S"
-Floating.TextColor3 = Theme.White
-Floating.Font = Enum.Font.GothamBlack
-Floating.TextSize = 24
-Floating.Visible = false
-Floating.Parent = Screen
+local Sidebar = New("Frame", {
+    Size = UDim2.new(0,105,1,-80),
+    Position = UDim2.fromOffset(10,72),
+    BackgroundColor3 = Color3.fromRGB(24,21,32),
+    BorderSizePixel = 0
+}, Main)
+Round(Sidebar,10)
 
-Instance.new("UICorner", Floating).CornerRadius =
-    UDim.new(1, 0)
+New("UIListLayout", {
+    Padding = UDim.new(0,5),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Sidebar)
 
-local FloatStroke = Instance.new("UIStroke")
-FloatStroke.Color = Theme.Orange
-FloatStroke.Thickness = 2
-FloatStroke.Parent = Floating
+New("UIPadding", {
+    PaddingTop = UDim.new(0,7),
+    PaddingLeft = UDim.new(0,5),
+    PaddingRight = UDim.new(0,5)
+}, Sidebar)
 
--- MINIMIZAR
-local currentTab = "HOME"
+local Content = New("ScrollingFrame", {
+    Size = UDim2.new(1,-135,1,-85),
+    Position = UDim2.fromOffset(125,75),
+    BackgroundColor3 = Color3.fromRGB(24,21,32),
+    BorderSizePixel = 0,
+    ScrollBarThickness = 3,
+    CanvasSize = UDim2.new(0,0,0,0),
+    AutomaticCanvasSize = Enum.AutomaticSize.Y
+}, Main)
+Round(Content,10)
 
-Close.MouseButton1Click:Connect(function()
-    Main.Visible = false
-    Floating.Visible = true
-end)
+local Layout = New("UIListLayout", {
+    Padding = UDim.new(0,8),
+    SortOrder = Enum.SortOrder.LayoutOrder
+}, Content)
 
-Floating.MouseButton1Click:Connect(function()
-    Main.Visible = true
-    Floating.Visible = false
-end)
+New("UIPadding", {
+    PaddingTop = UDim.new(0,10),
+    PaddingLeft = UDim.new(0,10),
+    PaddingRight = UDim.new(0,10),
+    PaddingBottom = UDim.new(0,10)
+}, Content)
 
--- MENU LATERAL
-local Sidebar = Instance.new("ScrollingFrame")
-Sidebar.Size = UDim2.new(0, 140, 1, -65)
-Sidebar.Position = UDim2.fromOffset(7, 60)
-Sidebar.BackgroundColor3 = Theme.Panel
-Sidebar.BorderSizePixel = 0
-Sidebar.ScrollBarThickness = 2
-Sidebar.ScrollBarImageColor3 = Theme.Purple
-Sidebar.AutomaticCanvasSize = Enum.AutomaticSize.Y
-Sidebar.CanvasSize = UDim2.new(0, 0, 0, 0)
-Sidebar.Parent = Main
-
-Instance.new("UICorner", Sidebar).CornerRadius =
-    UDim.new(0, 8)
-
-local SideLayout = Instance.new("UIListLayout")
-SideLayout.Padding = UDim.new(0, 4)
-SideLayout.HorizontalAlignment =
-    Enum.HorizontalAlignment.Center
-SideLayout.SortOrder = Enum.SortOrder.LayoutOrder
-SideLayout.Parent = Sidebar
-
-local SidePadding = Instance.new("UIPadding")
-SidePadding.PaddingTop = UDim.new(0, 6)
-SidePadding.Parent = Sidebar
-
--- CONTEUDO
-local Content = Instance.new("ScrollingFrame")
-Content.Size = UDim2.new(1, -158, 1, -65)
-Content.Position = UDim2.fromOffset(153, 60)
-Content.BackgroundTransparency = 1
-Content.BorderSizePixel = 0
-Content.ScrollBarThickness = 2
-Content.ScrollBarImageColor3 = Theme.Purple
-Content.AutomaticCanvasSize = Enum.AutomaticSize.Y
-Content.CanvasSize = UDim2.new(0, 0, 0, 0)
-Content.Parent = Main
-
-local ContentLayout = Instance.new("UIListLayout")
-ContentLayout.Padding = UDim.new(0, 7)
-ContentLayout.SortOrder = Enum.SortOrder.LayoutOrder
-ContentLayout.Parent = Content
-
-local ContentPadding = Instance.new("UIPadding")
-ContentPadding.PaddingTop = UDim.new(0, 5)
-ContentPadding.PaddingLeft = UDim.new(0, 5)
-ContentPadding.PaddingRight = UDim.new(0, 5)
-ContentPadding.Parent = Content
-
--- ESTADOS
-local ActiveTasks = 0
-local MenuButtons = {}
-
-local function ClearContent()
-    for _, child in ipairs(Content:GetChildren()) do
-        if child ~= ContentLayout
-        and child ~= ContentPadding then
-            child:Destroy()
+local function Clear()
+    for _,v in ipairs(Content:GetChildren()) do
+        if v:IsA("GuiObject") and v ~= Layout then
+            v:Destroy()
         end
     end
 end
 
-local function AddLabel(text, height, color, size)
-    local item = Instance.new("TextLabel")
-    item.Size = UDim2.new(1, -10, 0, height or 30)
-    item.BackgroundTransparency = 1
-    item.Text = text
-    item.TextColor3 = color or Theme.White
-    item.Font = Enum.Font.GothamSemibold
-    item.TextSize = size or 12
-    item.TextWrapped = true
-    item.TextXAlignment = Enum.TextXAlignment.Left
-    item.Parent = Content
-    return item
+local function Label(text,height)
+    return New("TextLabel", {
+        Size = UDim2.new(1,0,0,height or 30),
+        BackgroundTransparency = 1,
+        Text = text,
+        TextColor3 = Color3.fromRGB(255,155,95),
+        Font = Enum.Font.GothamBold,
+        TextSize = 14,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextWrapped = true
+    }, Content)
 end
 
-local function AddCard(name, description)
-    local card = Instance.new("Frame")
-    card.Size = UDim2.new(1, -8, 0, 58)
-    card.BackgroundColor3 = Theme.Button
-    card.BorderSizePixel = 0
-    card.Parent = Content
-
-    Instance.new("UICorner", card).CornerRadius =
-        UDim.new(0, 7)
-
-    local title = Instance.new("TextLabel")
-    title.Size = UDim2.new(1, -15, 0, 22)
-    title.Position = UDim2.fromOffset(9, 4)
-    title.BackgroundTransparency = 1
-    title.Text = name
-    title.TextColor3 = Theme.Pink
-    title.Font = Enum.Font.GothamBold
-    title.TextSize = 12
-    title.TextXAlignment = Enum.TextXAlignment.Left
-    title.Parent = card
-
-    local desc = Instance.new("TextLabel")
-    desc.Size = UDim2.new(1, -15, 0, 22)
-    desc.Position = UDim2.fromOffset(9, 27)
-    desc.BackgroundTransparency = 1
-    desc.Text = description
-    desc.TextColor3 = Theme.Gray
-    desc.Font = Enum.Font.Gotham
-    desc.TextSize = 10
-    desc.TextWrapped = true
-    desc.TextXAlignment = Enum.TextXAlignment.Left
-    desc.Parent = card
+local function Button(text,callback)
+    local b = New("TextButton", {
+        Size = UDim2.new(1,0,0,36),
+        BackgroundColor3 = Color3.fromRGB(43,34,51),
+        Text = text,
+        TextColor3 = Color3.fromRGB(245,235,245),
+        Font = Enum.Font.GothamBold,
+        TextSize = 12
+    }, Content)
+    Round(b,8)
+    b.MouseButton1Click:Connect(callback or function() end)
+    return b
 end
 
-local function AddButton(text, callback)
-    local item = Instance.new("TextButton")
-    item.Size = UDim2.new(1, -8, 0, 32)
-    item.BackgroundColor3 = Theme.Button
-    item.BorderSizePixel = 0
-    item.Text = text
-    item.TextColor3 = Theme.White
-    item.Font = Enum.Font.GothamBold
-    item.TextSize = 11
-    item.Parent = Content
+local OriginalClock = Lighting.ClockTime
+local OriginalBrightness = Lighting.Brightness
+local OriginalAmbient = Lighting.Ambient
 
-    Instance.new("UICorner", item).CornerRadius =
-        UDim.new(0, 7)
+local ShowPage
 
-    item.MouseButton1Click:Connect(callback)
-end
-
--- TROCAR DE ABA
-local function ShowTab(tab)
-    currentTab = tab
-    ClearContent()
-
-    AddLabel("SUNSET / " .. tab, 30, Theme.Orange, 16)
-
-    if tab == "HOME" then
-        AddCard("BEM-VINDO", "SUNSET HUB MM2")
-        AddCard("VERSAO", "1.5 LITE")
-        AddCard("PROPRIETARIO", OWNER_NAME)
-        AddCard("STATUS", "Interface carregada")
-        AddCard("TAREFAS ATIVAS", tostring(ActiveTasks))
-        AddButton("ABRIR GUARDIAN", function()
-            ShowTab("GUARDIAN")
-        end)
-
-    elseif tab == "GUARDIAN" then
-        AddLabel("🛡 GUARDIAN", 35, Theme.Pink, 16)
-        AddCard("PROTECAO", "Monitoramento local da interface")
-        AddCard("TAREFAS ATIVAS", tostring(ActiveTasks))
-        AddCard("LIMITE PLANEJADO", "20 tarefas")
-        AddCard("TEMPO DE ALERTA", "30 segundos")
-        AddLabel("A protecao automatica ainda precisa ser implementada.", 45, Theme.Gray, 10)
-
-    elseif tab == "ADMIN" then
-        if Player.Name ~= OWNER_NAME then
-            AddLabel("🔒 ACESSO RESTRITO", 40, Theme.Red, 17)
-            AddCard("SUNSET ADMIN", "Painel bloqueado")
-            AddLabel("Somente o proprietario autorizado pode acessar.", 45, Theme.Gray, 11)
-        else
-            AddLabel("PAINEL DO PROPRIETARIO", 35, Theme.Orange, 15)
-            AddCard("ADMINISTRADOR", OWNER_NAME)
-            AddCard("STATUS", "Painel visual aberto")
-            AddCard("SEGURANCA", "Validacao real no servidor pendente")
-        end
-
-    elseif tab == "PAÍSES" then
-        AddCard("IDIOMA", "Selecao de idioma")
-        AddLabel("Traducao completa ainda em desenvolvimento.", 40, Theme.Gray, 11)
-
-    elseif tab == "KEY SYSTEM" then
-        AddCard("SUNSET KEY SYSTEM", "Sistema em desenvolvimento")
-        AddLabel("Validacao real exige servidor seguro.", 40, Theme.Gray, 11)
-
-    elseif tab == "SETTINGS" then
-        AddCard("CONFIGURACOES", "Preferencias da interface")
-        AddCard("TEMA", "SUNSET PURPLE")
-        AddLabel("Configuracoes adicionais ainda em desenvolvimento.", 40, Theme.Gray, 11)
-
-    elseif tab == "COMBAT" then
-        AddCard("COMBAT", "Painel de recursos visuais")
-        AddLabel("Sem automacao de ataque ou vantagem competitiva.", 45, Theme.Gray, 11)
-
-    elseif tab == "ESP" then
-        AddCard("ESP", "Painel visual")
-        AddLabel("Somente informacoes legitimamente disponiveis no jogo.", 45, Theme.Gray, 11)
-
-    elseif tab == "AURAS" then
-        AddCard("AURAS", "Efeitos cosmeticos locais")
-        AddLabel("Presets visuais planejados.", 40, Theme.Gray, 11)
-
-    elseif tab == "TEXTURAS DE LUZES" then
-        AddCard("ILUMINACAO", "Presets visuais")
-        AddLabel("Amanhecer, dia, por do sol e noite.", 40, Theme.Gray, 11)
-
-    elseif tab == "ROLES" then
-        AddCard("ROLES", "Informacoes de rodada")
-        AddLabel("Exibicao limitada a dados legitimamente disponiveis.", 45, Theme.Gray, 11)
-
-    elseif tab == "PLAYER" then
-        AddCard("PLAYER", "Configuracoes do personagem")
-        AddLabel("Recursos especiais apenas em ambientes autorizados.", 45, Theme.Gray, 11)
-
-    elseif tab == "VISUAL" then
-        AddCard("VISUAL", "Personalizacao")
-        AddCard("TEMA ATUAL", "SUNSET PURPLE")
-    end
-
-    Content.CanvasPosition = Vector2.new(0, 0)
-
-    for name, item in pairs(MenuButtons) do
-        item.BackgroundColor3 =
-            name == tab and Theme.Purple or Theme.Button
-    end
-end
-
--- CRIAR MENU
-for index, tab in ipairs(Tabs) do
-    local item = Instance.new("TextButton")
-    item.Size = UDim2.new(1, -10, 0, 30)
-    item.BackgroundColor3 = Theme.Button
-    item.BorderSizePixel = 0
-    item.Text = "  " .. tab
-    item.TextColor3 = Theme.White
-    item.Font = Enum.Font.GothamSemibold
-    item.TextSize = 10
-    item.TextXAlignment = Enum.TextXAlignment.Left
-    item.LayoutOrder = index
-    item.Parent = Sidebar
-
-    Instance.new("UICorner", item).CornerRadius =
-        UDim.new(0, 6)
-
-    MenuButtons[tab] = item
-
-    item.MouseButton1Click:Connect(function()
-        ShowTab(tab)
+local function Dimension(name,clock,brightness,ambient)
+    Lighting.ClockTime = clock
+    Lighting.Brightness = brightness
+    Lighting.Ambient = ambient
+    Clear()
+    Label("MULTIVERSE")
+    Label("Dimensão visual: "..name)
+    Button("Voltar ao mundo original",function()
+        Lighting.ClockTime = OriginalClock
+        Lighting.Brightness = OriginalBrightness
+        Lighting.Ambient = OriginalAmbient
+        ShowPage("Admin")
     end)
 end
 
--- ARRASTAR PAINEL
+ShowPage = function(name)
+    Clear()
+    Label(name,32)
+
+    if name == "Admin" then
+        Label("ADMINISTRADOR")
+        Label(IsAdmin and "Robloben17 • ADMIN" or "Acesso administrativo bloqueado")
+
+        if IsAdmin then
+            Button("MULTIVERSE",function()
+                ShowPage("Multiverse")
+            end)
+            Label("Painel administrativo SUNSET")
+        else
+            Label("Funções administrativas restritas.")
+        end
+
+    elseif name == "Multiverse" then
+        Label("DIMENSÕES PARALELAS")
+        Button("Galaxy World",function()
+            Dimension("Galaxy",0,1.5,Color3.fromRGB(80,70,140))
+        end)
+        Button("Inferno World",function()
+            Dimension("Inferno",18,1,Color3.fromRGB(150,65,45))
+        end)
+        Button("Purple World",function()
+            Dimension("Purple",22,1.2,Color3.fromRGB(100,50,160))
+        end)
+        Button("Void World",function()
+            Dimension("Void",0,0.5,Color3.fromRGB(15,15,25))
+        end)
+        Button("Voltar ao mundo original",function()
+            Lighting.ClockTime = OriginalClock
+            Lighting.Brightness = OriginalBrightness
+            Lighting.Ambient = OriginalAmbient
+            ShowPage("Admin")
+        end)
+
+    elseif name == "Guardian" then
+        Label("GUARDIAN SYSTEM")
+        Label("Monitoramento visual de tarefas")
+        Label("Limite de alerta: 20 tarefas")
+        Label("Tempo de aviso: 30 segundos")
+
+    elseif name == "ESP" then
+        Label("VISUALIZAÇÃO")
+        Button("Abrir Auras",function()
+            ShowPage("Auras")
+        end)
+        Label("Área para recursos visuais autorizados.")
+
+    elseif name == "Auras" then
+        Label("AURAS VISUAIS")
+        Button("Aura laranja")
+        Button("Aura vermelha")
+        Button("Aura roxa")
+
+    elseif name == "Texturas" then
+        Label("TEXTURAS")
+        Button("Remover texturas")
+        Button("Restaurar texturas")
+
+    elseif name == "Luzes" then
+        Label("TEXTURAS DE LUZES")
+        Button("Meio-dia",function()
+            Lighting.ClockTime = 12
+        end)
+        Button("Pôr do sol",function()
+            Lighting.ClockTime = 18
+        end)
+        Button("Meia-noite",function()
+            Lighting.ClockTime = 0
+        end)
+        Button("Restaurar iluminação",function()
+            Lighting.ClockTime = OriginalClock
+            Lighting.Brightness = OriginalBrightness
+            Lighting.Ambient = OriginalAmbient
+        end)
+
+    elseif name == "Combat" then
+        Label("COMBAT")
+        Label("Ferramentas para jogo próprio.")
+
+    elseif name == "Arsenal" then
+        Label("ARSENAL")
+        Label("Equipamentos autorizados.")
+    end
+end
+
+local Tabs = {
+    "Admin","Guardian","ESP","Auras",
+    "Texturas","Luzes","Combat","Arsenal"
+}
+
+for i,name in ipairs(Tabs) do
+    local b = New("TextButton", {
+        Size = UDim2.new(1,0,0,34),
+        BackgroundColor3 = Color3.fromRGB(38,31,48),
+        Text = name,
+        TextColor3 = Color3.fromRGB(235,220,240),
+        Font = Enum.Font.GothamBold,
+        TextSize = 11,
+        LayoutOrder = i
+    }, Sidebar)
+    Round(b,7)
+    b.MouseButton1Click:Connect(function()
+        ShowPage(name)
+    end)
+end
+
+local Open = New("TextButton", {
+    Size = UDim2.fromOffset(48,48),
+    Position = UDim2.new(0,15,0.5,-24),
+    BackgroundColor3 = Color3.fromRGB(75,35,90),
+    Text = "☀",
+    TextColor3 = Color3.fromRGB(255,155,75),
+    TextSize = 27,
+    Font = Enum.Font.GothamBlack,
+    Visible = false
+}, Screen)
+Round(Open,24)
+
+Close.MouseButton1Click:Connect(function()
+    Main.Visible = false
+    Open.Visible = true
+end)
+
+Open.MouseButton1Click:Connect(function()
+    Main.Visible = true
+    Open.Visible = false
+end)
+
+-- Arrastar painel com mouse ou toque
 local dragging = false
 local dragStart
 local startPosition
@@ -441,13 +342,19 @@ Header.InputBegan:Connect(function(input)
     end
 end)
 
+Header.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
 UIS.InputChanged:Connect(function(input)
     if dragging and (
         input.UserInputType == Enum.UserInputType.MouseMovement
         or input.UserInputType == Enum.UserInputType.Touch
     ) then
         local delta = input.Position - dragStart
-
         Main.Position = UDim2.new(
             startPosition.X.Scale,
             startPosition.X.Offset + delta.X,
@@ -457,14 +364,5 @@ UIS.InputChanged:Connect(function(input)
     end
 end)
 
-UIS.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-    or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = false
-    end
-end)
+ShowPage("Admin")
 
--- INICIAR
-ShowTab("HOME")
-
-print("SUNSET HUB LITE 1.5 carregado")
